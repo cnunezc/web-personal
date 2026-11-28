@@ -1,12 +1,29 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import AgendaLink from "../components/AgendaLink.astro";
-import { linkedinPosts } from "../data/linkedin";
-
-const posts = linkedinPosts.map((urn) => urn.trim()).filter(Boolean).slice(0, 3);
+import { Image } from "astro:assets";
+import bencinaCercaImg from "../assets/proyectos/bencina-cerca.png";
+import dondeVerImg from "../assets/proyectos/donde-ver.png";
 
 const description =
   "Ex-McKinsey y analista senior en Banco Bci. Uno regulación financiera (Basilea III, IFRS 9) con analítica en Python, R y SQL.";
+
+const proyectos = [
+  {
+    title: "Bencina Cerca",
+    url: "https://www.bencinacercachile.com",
+    tagline: "La bencina más barata por comuna en Chile.",
+    image: bencinaCercaImg,
+    alt: "Portada de Bencina Cerca",
+  },
+  {
+    title: "Dónde Ver",
+    url: "https://dondeverchile.com",
+    tagline: "Dónde ver películas y series en Chile.",
+    image: dondeVerImg,
+    alt: "Portada de Dónde Ver",
+  },
+];
 ---
 
 <Layout description={description}>
@@ -26,33 +43,34 @@ const description =
     </p>
   </section>
 
-  <section id="linkedin" aria-labelledby="li">
-    <h2 id="li">Lo último en LinkedIn</h2>
-    {
-      posts.length > 0 && (
-        <div class="posts">
-          {posts.map((urn, index) => (
-            <iframe
-              src={`https://www.linkedin.com/embed/feed/update/${urn}`}
-              height="480"
-              width="504"
-              frameborder="0"
-              allowfullscreen
-              loading="lazy"
-              title={`Publicación de LinkedIn ${index + 1}`}
-            />
-          ))}
-        </div>
-      )
-    }
-    <p class="follow">
-      <a
-        href="https://www.linkedin.com/in/cnunezc01/recent-activity/all/"
-        target="_blank"
-        rel="noopener"
-        >Ver mis publicaciones en LinkedIn</a
-      >
-    </p>
+  <section id="proyectos" aria-labelledby="proyectos-titulo">
+    <h2 id="proyectos-titulo">Proyectos</h2>
+    <div class="proyectos">
+      {
+        proyectos.map((proyecto) => (
+          <a
+            class="proyecto-card"
+            href={proyecto.url}
+            target="_blank"
+            rel="noopener"
+          >
+            <span class="proyecto-media">
+              <Image
+                src={proyecto.image}
+                alt={proyecto.alt}
+                widths={[800]}
+                width={800}
+                height={500}
+                loading="lazy"
+                class="proyecto-img"
+              />
+            </span>
+            <h3>{proyecto.title}</h3>
+            <p class="proyecto-tagline">{proyecto.tagline}</p>
+          </a>
+        ))
+      }
+    </div>
   </section>
 
   <p class="actions repeat"><AgendaLink /></p>
