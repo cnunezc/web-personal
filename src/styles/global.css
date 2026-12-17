@@ -258,15 +258,106 @@ article + article { margin-top: 1.2rem; }
   font-size: 0.95rem;
 }
 
-.proyectos {
+.proyectos-carousel {
+  margin-top: 0.15rem;
+}
+
+.proyectos-carousel__frame {
   display: grid;
-  gap: 1.35rem;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.proyectos-carousel__viewport {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.proyectos-carousel__viewport::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proyectos-carousel__viewport {
+    scroll-behavior: auto;
+  }
+}
+
+.proyectos-carousel__track {
+  display: flex;
 }
 
 .proyecto-card {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
   display: block;
   text-decoration: none;
   color: inherit;
+}
+
+.proyectos-carousel__arrow {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.proyectos-carousel__arrow:hover {
+  color: var(--text);
+  border-color: var(--muted);
+}
+
+.proyectos-carousel__arrow:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.proyectos-carousel__dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 0.85rem;
+}
+
+.proyectos-carousel__dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--line);
+  cursor: pointer;
+}
+
+.proyectos-carousel__dot:hover {
+  background: var(--muted);
+}
+
+.proyectos-carousel__dot[aria-selected="true"] {
+  background: var(--accent);
+}
+
+.proyectos-carousel__dot:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .proyecto-card:hover h3 {

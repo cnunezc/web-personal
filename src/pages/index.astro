@@ -4,6 +4,9 @@ import AgendaLink from "../components/AgendaLink.astro";
 import { Image } from "astro:assets";
 import bencinaCercaImg from "../assets/proyectos/bencina-cerca.png";
 import dondeVerImg from "../assets/proyectos/donde-ver.png";
+import conoceChileImg from "../assets/proyectos/conoce-chile.png";
+import ruta5Img from "../assets/proyectos/ruta-5.png";
+import fearGreedImg from "../assets/proyectos/fear-greed-dolar-chile.png";
 
 const description =
   "Ex-McKinsey y analista senior en Banco Bci. Uno regulación financiera (Basilea III, IFRS 9) con analítica en Python, R y SQL.";
@@ -22,6 +25,27 @@ const proyectos = [
     tagline: "Dónde ver películas y series en Chile.",
     image: dondeVerImg,
     alt: "Portada de Dónde Ver",
+  },
+  {
+    title: "Conoce Chile",
+    url: "https://conoce-chile.vercel.app",
+    tagline: "Panoramas y destinos para recorrer Chile.",
+    image: conoceChileImg,
+    alt: "Portada de Conoce Chile",
+  },
+  {
+    title: "Ruta 5",
+    url: "https://al-tiro-eight.vercel.app",
+    tagline: "Juego diario de trivia sobre Chile.",
+    image: ruta5Img,
+    alt: "Portada de Ruta 5",
+  },
+  {
+    title: "Fear & Greed Dólar Chile",
+    url: "https://fear-greed-dolar-chile.apps.grok.bot",
+    tagline: "Índice diario de sentimiento del tipo de cambio USD/CLP.",
+    image: fearGreedImg,
+    alt: "Portada de Fear & Greed Dólar Chile",
   },
 ];
 ---
@@ -45,33 +69,210 @@ const proyectos = [
 
   <section id="proyectos" aria-labelledby="proyectos-titulo">
     <h2 id="proyectos-titulo">Proyectos</h2>
-    <div class="proyectos">
-      {
-        proyectos.map((proyecto) => (
-          <a
-            class="proyecto-card"
-            href={proyecto.url}
-            target="_blank"
-            rel="noopener"
-          >
-            <span class="proyecto-media">
-              <Image
-                src={proyecto.image}
-                alt={proyecto.alt}
-                widths={[800]}
-                width={800}
-                height={500}
-                loading="lazy"
-                class="proyecto-img"
-              />
-            </span>
-            <h3>{proyecto.title}</h3>
-            <p class="proyecto-tagline">{proyecto.tagline}</p>
-          </a>
-        ))
-      }
+    <div class="proyectos-carousel" data-proyectos-carousel>
+      <div class="proyectos-carousel__frame">
+        <button
+          type="button"
+          class="proyectos-carousel__arrow proyectos-carousel__arrow--prev"
+          aria-label="Proyecto anterior"
+          data-carousel-prev
+        >
+          ‹
+        </button>
+        <div class="proyectos-carousel__viewport" data-carousel-viewport tabindex="-1">
+          <div class="proyectos-carousel__track">
+            {
+              proyectos.map((proyecto, i) => (
+                <a
+                  class="proyecto-card"
+                  href={proyecto.url}
+                  target="_blank"
+                  rel="noopener"
+                  data-carousel-slide
+                  id={`proyecto-slide-${i}`}
+                >
+                  <span class="proyecto-media">
+                    <Image
+                      src={proyecto.image}
+                      alt={proyecto.alt}
+                      widths={[800]}
+                      width={800}
+                      height={500}
+                      loading={i === 0 ? "eager" : "lazy"}
+                      class="proyecto-img"
+                    />
+                  </span>
+                  <h3>{proyecto.title}</h3>
+                  <p class="proyecto-tagline">{proyecto.tagline}</p>
+                </a>
+              ))
+            }
+          </div>
+        </div>
+        <button
+          type="button"
+          class="proyectos-carousel__arrow proyectos-carousel__arrow--next"
+          aria-label="Proyecto siguiente"
+          data-carousel-next
+        >
+          ›
+        </button>
+      </div>
+      <div class="proyectos-carousel__dots" role="tablist" aria-label="Elegir proyecto">
+        {
+          proyectos.map((proyecto, i) => (
+            <button
+              type="button"
+              class="proyectos-carousel__dot"
+              role="tab"
+              aria-label={`Ir a ${proyecto.title}`}
+              aria-controls={`proyecto-slide-${i}`}
+              data-carousel-dot={i}
+              aria-selected={i === 0 ? "true" : "false"}
+            />
+          ))
+        }
+      </div>
     </div>
   </section>
 
   <p class="actions repeat"><AgendaLink /></p>
 </Layout>
+
+<script>
+  function initProyectosCarousel(root) {
+    const viewport = root.querySelector("[data-carousel-viewport]");
+    const slides = Array.from(root.querySelectorAll("[data-carousel-slide]"));
+    const dots = Array.from(root.querySelectorAll("[data-carousel-dot]"));
+    const prev = root.querySelector("[data-carousel-prev]");
+    const next = root.querySelector("[data-carousel-next]");
+    if (!viewport || slides.length === 0) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const intervalMs = 5500;
+    let index = 0;
+    let timer = null;
+    let paused = reducedMotion;
+    let scrollEndTimer = null;
+
+    function setActive(i) {
+      index = ((i % slides.length) + slides.length) % slides.length;
+      dots.forEach((dot, j) => {
+        const active = j === index;
+        dot.setAttribute("aria-selected", active ? "true" : "false");
+      });
+    }
+
+    function scrollBehavior() {
+      return reducedMotion ? "auto" : "smooth";
+    }
+
+    function goTo(i) {
+      const slide = slides[((i % slides.length) + slides.length) % slides.length];
+      slide.scrollIntoView({ behavior: scrollBehavior(), inline: "start", block: "nearest" });
+      setActive(slides.indexOf(slide));
+    }
+
+    function syncFromScroll() {
+      const vpRect = viewport.getBoundingClientRect();
+      const vpCenter = vpRect.left + vpRect.width / 2;
+      let best = 0;
+      let bestDist = Infinity;
+      slides.forEach((slide, i) => {
+        const r = slide.getBoundingClientRect();
+        const center = r.left + r.width / 2;
+        const dist = Math.abs(center - vpCenter);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = i;
+        }
+      });
+      setActive(best);
+    }
+
+    function stopAuto() {
+      if (timer !== null) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    function startAuto() {
+      if (paused || reducedMotion) return;
+      stopAuto();
+      timer = setInterval(() => {
+        goTo(index + 1);
+      }, intervalMs);
+    }
+
+    function bumpAuto() {
+      stopAuto();
+      if (!paused) startAuto();
+    }
+
+    function pause() {
+      paused = true;
+      stopAuto();
+    }
+
+    function resume() {
+      if (reducedMotion) return;
+      paused = false;
+      startAuto();
+    }
+
+    prev?.addEventListener("click", () => {
+      goTo(index - 1);
+      bumpAuto();
+    });
+
+    next?.addEventListener("click", () => {
+      goTo(index + 1);
+      bumpAuto();
+    });
+
+    dots.forEach((dot) => {
+      dot.addEventListener("click", () => {
+        const i = Number(dot.getAttribute("data-carousel-dot"));
+        if (!Number.isNaN(i)) goTo(i);
+        bumpAuto();
+      });
+    });
+
+    viewport.addEventListener(
+      "scroll",
+      () => {
+        clearTimeout(scrollEndTimer);
+        scrollEndTimer = setTimeout(syncFromScroll, 80);
+      },
+      { passive: true }
+    );
+
+    root.addEventListener("mouseenter", pause);
+    root.addEventListener("mouseleave", resume);
+    root.addEventListener("focusin", pause);
+    root.addEventListener("focusout", (e) => {
+      if (!root.contains(e.relatedTarget)) resume();
+    });
+    root.addEventListener("pointerdown", pause, { passive: true });
+    root.addEventListener(
+      "pointerup",
+      () => {
+        window.setTimeout(resume, 800);
+      },
+      { passive: true }
+    );
+
+    window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", (e) => {
+      if (e.matches) {
+        paused = true;
+        stopAuto();
+      }
+    });
+
+    setActive(0);
+    startAuto();
+  }
+
+  document.querySelectorAll("[data-proyectos-carousel]").forEach(initProyectosCarousel);
+</script>
